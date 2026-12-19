@@ -1,5 +1,6 @@
 from global_definitions import (all_countries_available, all_countries_in_game,
-                                country_name_list, all_players, neighboring_countries_data)
+                                country_name_list, all_players)
+from backend_game import connect_neighboring_countries
 from country import *
 from main_window import MainWindow
 from player import Player
@@ -21,35 +22,7 @@ def setup_the_game(continent_list: list[str] = [],
     for country in all_countries_in_game:
         country_name_list.append(country.name)
 
-    # TODO: this is quite ugly
-    for country_1 in all_countries_in_game:
-        if country_1 == Unknown_country:
-            continue
-        data = neighboring_countries_data[neighboring_countries_data[0] ==
-                                     country_1.name]
-        for country_2 in all_countries_in_game:
-            if country_2 == Unknown_country:
-                continue
-            if not data.empty:
-                if country_2.name in str(data.iat[0, 5]):
-                    country_2.neighboring_countries.append(country_1.name)
-
-    # breakpoint()
-
-    # remove self-connectedness
-    for country in all_countries_available:
-        if country.name in country.neighboring_countries:
-            country.neighboring_countries.remove(country.name)
-
-    # breakpoint()
-
-    for country1 in all_countries_available:
-        print(country1.name)
-        for country2 in all_countries_available:
-            if country1 == country2:
-                continue
-            if country1.name in country2.neighboring_countries and not country2.name in country1.neighboring_countries:
-                country1.neighboring_countries.append(country2.name)
+    connect_neighboring_countries(all_countries_in_game)
     
     # assigns the countries all the local attributes
     # for country in all_countries_in_game:

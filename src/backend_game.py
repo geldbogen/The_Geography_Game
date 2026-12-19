@@ -15,6 +15,35 @@ from global_definitions import all_countries_in_game, all_categories_names_and_c
 from country import Country, Unknown_country
 
 
+def connect_neighboring_countries(countries_in_game: list[Country]) -> None:
+    """Populate symmetric, deduplicated neighbor links from exact country pairs."""
+    countries_by_name = {
+        country.name: country
+        for country in countries_in_game
+        if country != Unknown_country
+    }
+    for country_a, country_b in neighboring_countries_data.itertuples(index=False, name=None):
+        first = countries_by_name.get(country_a)
+        second = countries_by_name.get(country_b)
+        if first is None or second is None or first == second:
+            continue
+        if second.name not in first.neighboring_countries:
+            first.neighboring_countries.append(second.name)
+        if first.name not in second.neighboring_countries:
+            second.neighboring_countries.append(first.name)
+
+    for country in countries_by_name.values():
+        country.neighboring_countries = [
+            name for name in dict.fromkeys(country.neighboring_countries)
+            if name != country.name
+        ]
+    for country in countries_by_name.values():
+        for neighbor_name in country.neighboring_countries:
+            neighbor = countries_by_name.get(neighbor_name)
+            if neighbor is not None and country.name not in neighbor.neighboring_countries:
+                neighbor.neighboring_countries.append(country.name)
+
+
 class BackendGame():
 
     def __init__(self,
@@ -104,31 +133,7 @@ class BackendGame():
         for country in self.countries_in_game:
             self.countries_name_list.append(country.name)
 
-        # TODO: this is quite ugly
-        for country_1 in self.countries_in_game:
-            if country_1 == Unknown_country:
-                continue
-            data = neighboring_countries_data[neighboring_countries_data[0] ==
-                                        country_1.name]
-            for country_2 in self.countries_in_game:
-                if country_2 == Unknown_country:
-                    continue
-                if not data.empty:
-                    if country_2.name in str(data.iat[0, 5]):
-                        country_2.neighboring_countries.append(country_1.name)
-
-        # remove self-connectedness
-        for country in all_countries_available:
-            if country.name in country.neighboring_countries:
-                country.neighboring_countries.remove(country.name)
-
-        for country1 in all_countries_available:
-            print(country1.name)
-            for country2 in all_countries_available:
-                if country1 == country2:
-                    continue
-                if country1.name in country2.neighboring_countries and not country2.name in country1.neighboring_countries:
-                    country1.neighboring_countries.append(country2.name)
+        connect_neighboring_countries(self.countries_in_game)
         
 
     def _get_starting_countries(self) -> None:

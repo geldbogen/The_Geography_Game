@@ -44,8 +44,9 @@ p = pd.read_csv("data/important/countrylist.csv",
                 keep_default_na=False)
 countries_for_language_en = p.values.tolist()
 
-neighboring_countries_data : pd.DataFrame = pd.read_csv("data/important/country_borders.csv")
-neighboring_countries_data.columns = list(range(len(neighboring_countries_data.columns))
+neighboring_countries_data : pd.DataFrame = pd.read_csv(
+    "data/important/country_borders.csv",
+    keep_default_na=False,
 )
 reverse_countries_alternative_names : dict[str,str] = dict()
 
