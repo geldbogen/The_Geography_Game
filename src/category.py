@@ -75,8 +75,8 @@ class Category:
         all_categories.append(self)
 
         if self.is_end_only:
-            # if the category is only used at the end of the game, we do not want to add it to the list of categories
-            # which are used in the normal flow of the game
+            # Keep end-only categories out of normal turn rolls, but allow direct lookup by name
+            dictionary_attribute_name_to_attribute[self.name] = [self]
             return
 
         # if there is a real cluster

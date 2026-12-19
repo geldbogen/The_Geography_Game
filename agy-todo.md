@@ -28,8 +28,8 @@ Generated from repository audit. Right now the project is mid-migration from **T
 - [ ] **1.5 Broken BFS distance methods & wrong global country list** — [`src/backend_game.py#L381-L445`](src/backend_game.py#L381-L445)
   - `find_distance` and `find_all_countries_with_max_distance_of_n` initialize `myset = set(country.name)` (a set of single letters, not `{country.name}`), crash with `IndexError` on disconnected graphs, and `find_all_countries_with_max_distance_of_n` returns prematurely on the first distance-`n` hit.
   - Several `BackendGame` methods (`find_top_n_countries`, `score`, BFS, wormholes) read global `all_countries_in_game` (which is empty in Dash) instead of `self.countries_in_game`.
-- [ ] **1.6 `is_end_only` categories aren't registered** — [`src/category.py#L77-L80`](src/category.py#L77-L80)
-  - Early `return` skips `dictionary_attribute_name_to_attribute[self.name] = [self]`, which causes the `TODO.txt` bug *"is end only attribute game wont start"*.
+- [x] **1.6 `is_end_only` categories aren't registered** — [`src/category.py#L77-L80`](src/category.py#L77-L80)
+  - Fixed: `Category.__init__` now registers `dictionary_attribute_name_to_attribute[self.name] = [self]` before returning early, keeping `is_end_only` categories out of normal turn rolls while allowing direct lookup by name. Covered by `tests/test_category.py` (2/2 passing).
 
 ---
 
