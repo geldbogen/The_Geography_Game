@@ -112,6 +112,9 @@ popup_window = dmc.MantineProvider(dmc.Modal(
     size="60%",
     centered=True,
     opened=False,
+    withCloseButton=False,
+    closeOnClickOutside=False,
+    closeOnEscape=False,
 )
 )
 # Callback to populate popup content when it opens

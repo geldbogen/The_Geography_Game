@@ -232,7 +232,7 @@ class BackendGame():
         print('active_player_counter')
         print(self.active_player_counter)
         
-        if self.active_player_counter == len(
+        if self.active_player_counter >= len(
                 self.list_of_players) * self.number_of_rounds - 1:
             return True
         match self.winning_condition:
@@ -287,13 +287,13 @@ class BackendGame():
             list of gold-containing countries.
         """
 
-        win_player.list_of_possessed_countries.append(country)
-        country.owner = win_player
-        self.hideout_dict_for_dash["country_owner_dict"][country.name] = win_player.name
-
         if loose_player.name != "Nobody":
             loose_player.list_of_possessed_countries.remove(
                 country)
+
+        win_player.list_of_possessed_countries.append(country)
+        country.owner = win_player
+        self.hideout_dict_for_dash["country_owner_dict"][country.name] = win_player.name
 
         if self.winning_condition == "get gold":
             if win_player.name != "Nobody":
@@ -491,9 +491,14 @@ class BackendGame():
             raise ValueError("There was an invalid attack, with one of the countries being None")
         match result:
             case 'win' | 'hard defeat':
-                self.claim_country_backend(self.chosen_country_2.owner, self.active_player, self.chosen_country_2)
+                if self.chosen_country_2.owner != self.active_player:
+                    self.claim_country_backend(self.chosen_country_2.owner, self.active_player, self.chosen_country_2)
             case 'loose':
-                if self.chosen_country_2.owner.name != "Nobody" and self.chosen_country_2.owner != self.active_player:
+                if (
+                    self.chosen_country_1.owner == self.active_player
+                    and self.chosen_country_2.owner.name != "Nobody"
+                    and self.chosen_country_2.owner != self.active_player
+                ):
                     self.claim_country_backend(self.active_player, self.chosen_country_2.owner, self.chosen_country_1)
 
         return result
@@ -502,6 +507,12 @@ class BackendGame():
 
         self.chosen_country_1 = None
         self.chosen_country_2 = None
+
+        players_with_countries = [
+            player for player in self.list_of_players if player.list_of_possessed_countries
+        ]
+        if not players_with_countries or (len(self.list_of_players) > 1 and len(players_with_countries) == 1):
+            return True
         
         if not same_player_again:
             if self.check_if_game_should_end():
@@ -513,6 +524,14 @@ class BackendGame():
             self.list_of_players)
 
         if not same_player_again:
+            if self.index == 0:
+                self.which_round_counter += 1
+
+        while not self.list_of_players[self.index].list_of_possessed_countries:
+            if self.check_if_game_should_end():
+                return True
+            self.active_player_counter = self.active_player_counter + 1
+            self.index = self.active_player_counter % len(self.list_of_players)
             if self.index == 0:
                 self.which_round_counter += 1
         

@@ -109,7 +109,7 @@ class Country:
             result = player.mr_nobody.check_if_attack_is_succesful(
                 category, self, call_country_by_name(country_name))
             match result :
-                case 'win':
+                case 'win' | 'hard defeat':
                     number_of_wins += 1
                 case 'no data':
                     number_of_no_data += 1
