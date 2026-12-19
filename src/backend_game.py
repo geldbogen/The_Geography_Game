@@ -490,11 +490,11 @@ class BackendGame():
         else:
             raise ValueError("There was an invalid attack, with one of the countries being None")
         match result:
-            case 'win':
+            case 'win' | 'hard defeat':
                 self.claim_country_backend(self.chosen_country_2.owner, self.active_player, self.chosen_country_2)
             case 'loose':
-                if self.chosen_country_1.owner.name != "Nobody":
-                    self.claim_country_backend(self.active_player, self.chosen_country_1.owner, self.chosen_country_1)
+                if self.chosen_country_2.owner.name != "Nobody" and self.chosen_country_2.owner != self.active_player:
+                    self.claim_country_backend(self.active_player, self.chosen_country_2.owner, self.chosen_country_1)
 
         return result
 
