@@ -106,3 +106,35 @@ def test_get_good_attribute_exits_early_when_passing_found(player_with_neighbor,
     assert calls == 3
     assert result is winning_cat
     assert clusters == [losing_cat.name]
+
+
+def test_get_good_attribute_handles_locked_country_with_default_probability(
+    player_with_neighbor, monkeypatch
+):
+    attacker, losing_cat, _ = player_with_neighbor
+    # Completely lock attacker's only country (no attackable neighbors)
+    attacker.list_of_possessed_countries[0].neighboring_countries = []
+    calls = 0
+
+    def fake_pick(list_of_clusters):
+        nonlocal calls
+        calls += 1
+        attacker.current_clustername = losing_cat.name
+        return losing_cat
+
+    monkeypatch.setattr(attacker, "get_random_attribute_with_cluster", fake_pick)
+
+    # With at_least_one_win=False, default probability 0.5 passes threshold=0.25 on attempt 1
+    clusters = [losing_cat.name]
+    result = attacker.get_good_attribute(at_least_one_win=False, list_of_clusters=clusters)
+    assert calls == 1
+    assert result is losing_cat
+    assert clusters == []
+
+    # With default at_least_one_win=True, it still never divides by zero and stops after 10
+    calls = 0
+    clusters = [losing_cat.name]
+    result = attacker.get_good_attribute(list_of_clusters=clusters)
+    assert calls == 10
+    assert result is losing_cat
+    assert clusters == []

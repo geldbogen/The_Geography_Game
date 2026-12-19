@@ -177,8 +177,11 @@ class Player:
 
             number_of_all_possible_attacks = sum(
                 [value for _, value in attack_analysis_dict.items()])
-            probability = float(
-                attack_analysis_dict['win'] + attack_analysis_dict['draw']) / float(number_of_all_possible_attacks)
+            if number_of_all_possible_attacks == 0:
+                probability = 0.5
+            else:
+                probability = float(
+                    attack_analysis_dict['win'] + attack_analysis_dict['draw']) / float(number_of_all_possible_attacks)
             threshold_condition = probability >= threshold
 
             is_good_attribute = is_good_attribute and threshold_condition

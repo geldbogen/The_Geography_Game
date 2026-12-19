@@ -17,10 +17,10 @@ Generated from repository audit. Right now the project is mid-migration from **T
 
 - [x] **1.1 Broken attack resolution (`attack_backend`)** — [`src/backend_game.py`](src/backend_game.py)
   - Fixed in PR #2 (`d513c0f`, commits `9fb1bdf` + `d6edafd`): `'hard defeat'` now claims `chosen_country_2`, `'loose'` transfers `chosen_country_1` to `chosen_country_2.owner` (ignoring `'Nobody'` and self-attacks), and edge cases are guarded. Covered by `tests/test_attack_backend.py`.
-- [ ] **1.2 `win_analysis` ignores `'hard defeat'` & `get_good_attribute` can crash or hang** — [`src/country.py#L111-L121`](src/country.py#L111-L121), [`src/player.py#L166-L193`](src/player.py#L166-L193)
+- [x] **1.2 `win_analysis` ignores `'hard defeat'` & `get_good_attribute` can crash or hang** — [`src/country.py#L111-L121`](src/country.py#L111-L121), [`src/player.py#L166-L196`](src/player.py#L166-L196)
   - ~~`Country.win_analysis()` drops `'hard defeat'` in `case _: pass`, counting dominant wins as `0`.~~ *(Fixed in PR #2, `d6edafd`.)*
   - ~~`Player.get_good_attribute()` loops forever if no remaining cluster passes the 25% + >=1 win filter.~~ *(Fixed: stops after 10 iterations; covered by `tests/test_player.py`.)*
-  - `Player.get_good_attribute()` divides by `number_of_all_possible_attacks` without checking for `0` (`ZeroDivisionError` if surrounded).
+  - ~~`Player.get_good_attribute()` divides by `number_of_all_possible_attacks` without checking for `0` (`ZeroDivisionError` if surrounded).~~ *(Fixed: defaults `probability` to `0.5` when `number_of_all_possible_attacks == 0`; covered by `tests/test_player.py`.)*
 - [x] **1.3 11 false land borders from substring matching** — [`src/backend_game.py#L18-L45`](src/backend_game.py#L18-L45), [`src/setup_game.py#L24`](src/setup_game.py#L24)
   - Fixed by rewriting `data/important/country_borders.csv` to 304 exact `country_a,country_b` pairs (fixing the 7 duplicated col-0 names, `East Timor`, `Hong Kong[18]`, `Palestine[24]`, and the mislabeled `South Sudan` row; overseas `France–Brazil`, `France–Suriname`, and `France–Netherlands` borders intentionally excluded) and replacing both substring loops with `connect_neighboring_countries()`. Covered by `tests/test_country_borders.py` (33/33 passing).
 - [ ] **1.4 `Unknown_country` leaks into the game & mutable defaults** — [`src/country.py#L138-L142`](src/country.py#L138-L142), [`src/backend_game.py#L21-L32`](src/backend_game.py#L21-L32), [`src/backend_game.py#L100-L144`](src/backend_game.py#L100-L144)
