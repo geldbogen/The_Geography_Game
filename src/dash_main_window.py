@@ -165,6 +165,15 @@ def click_on_map(_, feature, hideout):
 
         case _, None:
             if country.is_connected_with(backend_game.chosen_country_1):
+                if country.owner == backend_game.active_player:
+                    error_popup = dict(
+                        title="Whoops!",
+                        id="show-notify",
+                        action="show",
+                        message="You cannot attack a country that you already own!",
+                        icon=DashIconify(icon="tabler:face-id-error"),
+                    )
+                    return dash.no_update, dash.no_update, dash.no_update, dash.no_update, [error_popup]
                 if country.dict_of_attributes[backend_game.current_attribute.name].rank != 0:
                     backend_game.chosen_country_2 = country
                 else:
