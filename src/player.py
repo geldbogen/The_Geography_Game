@@ -164,8 +164,11 @@ class Player:
         """
 
         is_good_attribute = False
+        max_iterations = 10
+        iterations = 0
 
-        while (not is_good_attribute):
+        while not is_good_attribute and iterations < max_iterations:
+            iterations += 1
 
             current_attribute = self.get_random_attribute_with_cluster(list_of_clusters)
             is_good_attribute = True
